@@ -36,7 +36,6 @@ REMOVE DEBUG STAMENTS BEFORE HANDIN
 String readData(){
   String received;
   if (Serial1.available() > 0){
-    Serial.println("entered function");
     received = Serial1.readStringUntil('\n');
   }
   return received;
@@ -45,6 +44,7 @@ String readData(){
 void getIDPayload(String &ID, char *payload, int payloadSize){
   String data = readData();
   int seperator = data.indexOf(',');
+  //Reads the payload until first "," and extract the ID from this
   if(seperator != -1){
     ID = data.substring(0,seperator);
     data = data.substring(seperator + 1);
@@ -64,7 +64,7 @@ void setup() {
     Serial.println("BLE initialization failed!");
     return;
   }
-
+  //Sets up BLE server using UUID to create the needed characteristics
   BLEServer *pServer = BLEDevice::createServer();
   BLEService *pService = pServer->createService(SERVICE_UUID);
   pServer->advertiseOnDisconnect(true);
@@ -76,6 +76,7 @@ void setup() {
     pService->createCharacteristic(GYRO_UUID, BLECharacteristic::PROPERTY_NOTIFY);
   magnetometerCharacteristic =
     pService->createCharacteristic(MAGNETOMETER_UUID, BLECharacteristic::PROPERTY_NOTIFY);
+  //Set all values to blank
   servoCharacteristic->setValue("");
   accelCharacteristic->setValue("");
   gyroCharacteristic->setValue("");
@@ -83,6 +84,7 @@ void setup() {
   servoCharacteristic->setCallbacks(new CharacteristicCallbacks());
   pService->start();
   // BLEAdvertising *pAdvertising = pServer->getAdvertising();  // this still is working for backward compatibility
+  //Start advertising the server
   BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
   pAdvertising->addServiceUUID(SERVICE_UUID);
   pAdvertising->setScanResponse(true);
